@@ -1,178 +1,103 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import '../../stylo_css/stylo.css';
 import Post from '../../componentes/Post';
 import type { tpFeed } from '../../types/feed';
-
-// 1. Importamos o 'api' centralizado
-import { api } from '../../services/api'; 
-
-function Home() {
-    const [novoPostTexto, setNovoPostTexto] = useState('');
-    const [feeds, setFeeds] = useState<tpFeed[]>([]);
-
-    // 2. Chama api.CarregarPosts()
-    const carregarFeedAsync = async () => {
-        const dados = await api.CarregarPosts();
-        setFeeds(dados);
-    }
-
-    // 3. Cria e envia o novo post
-    const handlePostar = async (e: any) => {
-        e.preventDefault();
-
-        if (novoPostTexto.trim() === '') {
-            alert("Aviso: A barra de texto está vazia!");
-            return;
-        }
-
-        const novoPostObj = {
-            userId: 1,
-            id: Date.now(), 
-            title: 'Novo Post FitFriends',
-            body: novoPostTexto,
-            autor: 'Erica Ribeiro',
-            arroba: '@erica.sr',
-            conteudo: novoPostTexto
-        };
-
-        // 4. Envia o post para o back-end via api.ts
-        try {
-            await api.CriarPost(novoPostObj);
-        } catch (erro) {
-            console.error("Erro ao salvar no servidor, exibindo localmente:", erro);
-        }
-         
-        setFeeds([novoPostObj, ...feeds]);
-        setNovoPostTexto('');
-    };
-
-    return(
-        <div>            
-            <div className='home-master'>
-                <div className='home-post'>                                        
-                    <button type="button" className='btn-postar' onClick={carregarFeedAsync}>CARREGAR</button>
-                    
-                    <input 
-                        type="text" 
-                        placeholder='O QUE VOCÊ ESTÁ PENSANDO?' 
-                        value={novoPostTexto}
-                        onChange={(e) => setNovoPostTexto(e.target.value)}
-                    />
-                    
-                    <button type="button" className='btn-postar' onClick={(e) => handlePostar(e)}>POSTAR</button>
-                </div>
-            </div>
-
-            <div className='home-detalhes'>
-                {feeds.map((post: any) => (
-                    <Post 
-                        key={post.id} 
-                        // Se vier 'autor' do NestJS (Mirian, Felipe, Matheus), usa ele! Senão, aplica a regra anterior:
-                        autor={post.autor ? post.autor : (post.id > 1000 ? 'Erica Ribeiro' : `Usuário ${post.userId}`)} 
-                        
-                        // Se vier 'arroba', usa ele. Se tiver 'autor' do NestJS, cria @mirian, @felipe, etc.:
-                        arroba={post.arroba ? post.arroba : (post.autor ? `@${post.autor.toLowerCase()}` : (post.id > 1000 ? '@erica.sr' : `@user${post.userId}`))}
-                        
-                        tempo="agora"
-                        
-                        // Se vier 'conteudo' do NestJS, mostra a frase da Mirian/Felipe/Matheus! Senão, usa a regra anterior:
-                        conteudo={post.conteudo ? post.conteudo : (post.id > 1000 ? post.body : 'Alguém anima um treino de musculação ou partida de basquete hoje?')} 
-                    />                        
-                ))}
-            </div>
-        </div>
-    )
-}
-
-export default Home; 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-import { useState } from 'react';
-import '../../stylo_css/stylo.css';
-import Post from '../../componentes/Post';
-import type { tpFeed } from '../../types/feed';
-
-
+ 
+ 
 // 1. IMPORTAMOS O SERVIÇO AQUI
-import { carregarFeed } from '../../services/timeline.service'; 
-
+import { carregarFeed } from '../../services/timeline.service';
+ 
 function Home() {
+
+    useEffect(() => {
+
+       carregarFeedAsync();
+    
+    }, []);
+
     const [novoPostTexto, setNovoPostTexto] = useState('');
     const [feeds, setFeeds] = useState<tpFeed[]>([]);
-    
+   
     // ESTADOS PARA OS MODAIS
     const [mostrarQuemSomos, setMostrarQuemSomos] = useState(false);
     const [mostrarComoFunciona, setMostrarComoFunciona] = useState(false);
     const [mostrarAjuda, setMostrarAjuda] = useState(false);
     const [mostrarPrivacidade, setMostrarPrivacidade] = useState(false);
     const [mostrarTermos, setMostrarTermos] = useState(false);
-
+ 
     const carregarFeedAsync = async () => {
         const dados = await carregarFeed();
         setFeeds(dados);
     }
-
+ 
     const handlePostar = (e: React.FormEvent) => {
         e.preventDefault();
         if (novoPostTexto.trim() === '') {
             alert("Aviso: A barra de texto está vazia!");
             return;
         }
-
+ 
         const novoPostObj = {
             userId: 1,
-            id: Date.now(), 
+            id: Date.now(),
             title: 'Novo Post FitFriends',
-            body: novoPostTexto 
+            body: novoPostTexto
         }
-          
+         
         setFeeds([novoPostObj, ...feeds]);
         setNovoPostTexto('');
     };
-
+ 
     return(
-        <div className="home-container">            
-            <div className='home-master'>
-                <div className='home-post'>                                         
-                    <button type="button" className='btn-postar' onClick={carregarFeedAsync}>CARREGAR</button>
-                    
-                    <input 
-                        type="text" 
-                        placeholder='O QUE VOCÊ ESTÁ PENSANDO?' 
-                        value={novoPostTexto}
-                        onChange={(e) => setNovoPostTexto(e.target.value)}
-                    />
-                    
-                    <button type="button" className='btn-postar' onClick={(e) => handlePostar(e)}>POSTAR</button>
-                </div>
-            </div>
+        <div className="home-container">
+            <main className="home-content">
+                <section className="home-master">
+                    <div className="home-composer-header">
+                        <h1>Timeline FitFriends</h1>
+                        <p>Compartilhe seus treinos, rotinas e conquistas com a comunidade.</p>
+                    </div>
 
-            <div className='home-detalhes'>
-                {feeds.map((post) => (
-                    <Post 
-                        key={post.id} 
-                        autor={post.id > 1000 ? 'Erica Ribeiro' : `Usuário ${post.userId}`} 
-                        arroba={post.id > 1000 ? '@erica.sr' : `@user${post.userId}`}
-                        tempo="agora"
-                        conteudo={post.body} 
-                    />                        
-                ))}
-            </div>
+                    <form className="home-post" onSubmit={handlePostar}>
+                        <input
+                            type="text"
+                            placeholder="O que você está pensando?"
+                            value={novoPostTexto}
+                            onChange={(e) => setNovoPostTexto(e.target.value)}
+                        />
 
+                        <div className="home-post-actions">
+                            <button type="button" className="btn-carregar" onClick={carregarFeedAsync}>
+                                CARREGAR
+                            </button>
+                            <button type="submit" className="btn-postar">
+                                POSTAR
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section className="home-detalhes" aria-label="Timeline de publicações">
+                    <div className="timeline-header">
+                        <h2>Publicações recentes</h2>
+                        <span className="timeline-count">
+                            {feeds.length} {feeds.length === 1 ? 'publicação' : 'publicações'}
+                        </span>
+                    </div>
+
+                    <div className="timeline-list">
+                        {feeds.map((post) => (
+                            <Post
+                                key={post.id}
+                                autor={post.id > 1000 ? 'Erica Ribeiro' : `Usuário ${post.userId}`}
+                                arroba={post.id > 1000 ? '@erica.sr' : `@user${post.userId}`}
+                                tempo="agora"
+                                conteudo={post.body}
+                            />
+                        ))}
+                    </div>
+                </section>
+            </main>
+ 
             {/* MODAL QUEM SOMOS */}
             {mostrarQuemSomos && (
                 <div className="modal-overlay" onClick={() => setMostrarQuemSomos(false)}>
@@ -180,7 +105,7 @@ function Home() {
                         <h2>Quem Somos</h2>
                         <p>
                             O FitFriends é uma plataforma dedicada a conectar pessoas apaixonadas por esportes,
-                            atividades físicas e estilo de vida saudável. Nossa missão é facilitar o encontro 
+                            atividades físicas e estilo de vida saudável. Nossa missão é facilitar o encontro
                             de parceiros de treino e promover o bem-estar comunitário.
                         </p>
                         <button type="button" className="btn-fechar" onClick={() => setMostrarQuemSomos(false)}>
@@ -189,7 +114,7 @@ function Home() {
                     </div>
                 </div>
             )}
-
+ 
             {/* MODAL COMO FUNCIONA */}
             {mostrarComoFunciona && (
                 <div className="modal-overlay" onClick={() => setMostrarComoFunciona(false)}>
@@ -206,7 +131,7 @@ function Home() {
                     </div>
                 </div>
             )}
-
+ 
             {/* MODAL CENTRAL DE AJUDA */}
             {mostrarAjuda && (
                 <div className="modal-overlay" onClick={() => setMostrarAjuda(false)}>
@@ -226,7 +151,7 @@ function Home() {
                     </div>
                 </div>
             )}
-
+ 
             {/* MODAL POLÍTICA DE PRIVACIDADE */}
             {mostrarPrivacidade && (
                 <div className="modal-overlay" onClick={() => setMostrarPrivacidade(false)}>
@@ -246,7 +171,7 @@ function Home() {
                     </div>
                 </div>
             )}
-
+ 
             {/* MODAL TERMOS DE USO */}
             {mostrarTermos && (
                 <div className="modal-overlay" onClick={() => setMostrarTermos(false)}>
@@ -266,7 +191,7 @@ function Home() {
                     </div>
                 </div>
             )}
-
+ 
             {/* RODAPÉ DO SITE */}
             <footer className="footer">
                 <div className="footer-content">
@@ -274,13 +199,13 @@ function Home() {
                         <h4>FitFriends</h4>
                         <p>Conectando pessoas através do esporte e da saúde.</p>
                     </div>
-
+ 
                     <div className="footer-section">
                         <h4>Institucional</h4>
                         <ul>
                             <li>
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="footer-link-btn"
                                     onClick={() => setMostrarQuemSomos(true)}
                                 >
@@ -288,8 +213,8 @@ function Home() {
                                 </button>
                             </li>
                             <li>
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="footer-link-btn"
                                     onClick={() => setMostrarComoFunciona(true)}
                                 >
@@ -298,13 +223,13 @@ function Home() {
                             </li>
                         </ul>
                     </div>
-
+ 
                     <div className="footer-section">
                         <h4>Suporte & Legal</h4>
                         <ul>
                             <li>
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="footer-link-btn"
                                     onClick={() => setMostrarAjuda(true)}
                                 >
@@ -312,8 +237,8 @@ function Home() {
                                 </button>
                             </li>
                             <li>
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="footer-link-btn"
                                     onClick={() => setMostrarPrivacidade(true)}
                                 >
@@ -321,8 +246,8 @@ function Home() {
                                 </button>
                             </li>
                             <li>
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     className="footer-link-btn"
                                     onClick={() => setMostrarTermos(true)}
                                 >
@@ -332,7 +257,7 @@ function Home() {
                         </ul>
                     </div>
                 </div>
-
+ 
                 <div className="footer-bottom">
                     <p>&copy; {new Date().getFullYear()} FitFriends. Todos os direitos reservados.</p>
                 </div>
@@ -340,9 +265,9 @@ function Home() {
         </div>
     )
 }
-
-
-
-
+ 
+ 
+ 
+ 
 export default Home;
-
+ 

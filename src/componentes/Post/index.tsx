@@ -11,7 +11,7 @@ interface PostProps {
 // 2. Recebemos as variáveis aqui dentro dos parênteses
 function Post({ autor, arroba, tempo, conteudo }: PostProps) {
     return(
-        <div className="post-container">
+        <article className="post-container">
             <div className="post-header">
                 <div className="post-avatar">
                     {/* Pega a primeira letra do nome para o ícone */}
@@ -33,9 +33,9 @@ function Post({ autor, arroba, tempo, conteudo }: PostProps) {
             </div>
 
             <div className="post-actions">
-                <button>♡ Curtir</button>   
+                <button type="button">♡ Curtir</button>
             </div>
-        </div>
+        </article>
     )
 }
 

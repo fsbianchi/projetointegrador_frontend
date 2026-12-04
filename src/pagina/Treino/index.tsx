@@ -1,40 +1,3 @@
-import '../../stylo_css/stylo.css';
-
-function Treino() {
-    // Lista simulada de treinos para preencher os cartões
-    const treinos = [
-        { id: 1, nome: 'Treino A', foco: 'Peito e Tríceps', duracao: '45 min' },
-        { id: 2, nome: 'Treino B', foco: 'Costas e Bíceps', duracao: '50 min' },
-        { id: 3, nome: 'Treino C', foco: 'Pernas e Ombro', duracao: '60 min' }
-    ];
-
-    return (
-        <div className="treino-master">
-            <div className="treino-header">
-                <h1>Meus Treinos</h1>
-                <button className="btn-novo-treino">+ Novo Treino</button>
-            </div>
-
-            <div className="treino-grid">
-                {treinos.map((treino) => (
-                    <div className="treino-card" key={treino.id}>
-                        <h2>{treino.nome}</h2>
-                        <p className="treino-foco">Foco: {treino.foco}</p>
-                        <p className="treino-duracao">Duração: {treino.duracao}</p>
-                        <button className="btn-iniciar">Iniciar</button>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-}
-
-export default Treino;
-
-
-
-
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../../stylo_css/stylo.css';
@@ -85,15 +48,15 @@ function Treino() {
 
         // Recupera os treinos já salvos ou inicia uma lista vazia
         const treinosSalvos = JSON.parse(localStorage.getItem('historicoTreinos') || '[]');
-        
+
         // Adiciona o novo treino no início da lista
         const listaAtualizada = [novoTreino, ...treinosSalvos];
-        
+
         // Salva novamente no localStorage
         localStorage.setItem('historicoTreinos', JSON.stringify(listaAtualizada));
 
         alert(`Treino de ${esporteNome} registrado com sucesso!`);
-        
+
         setTextoTreino('');
         setCardRegistroAberto(null);
     };
@@ -106,23 +69,23 @@ function Treino() {
 
             <div className="treino-grid">
                 {esportes.map((treino) => (
-                    <div 
-                        className="treino-card" 
+                    <div
+                        className="treino-card"
                         key={treino.id}
                         onClick={() => irParaTelaEsporte(treino.slug)}
                         style={{ cursor: 'pointer' }}
                     >
                         <div className="treino-imagem-container">
-                            <img 
-                                src={treino.imagem || 'https://images.tcdn.com.br/img/img_prod/645555/noticia_14467158306875aace9bfd1.jpg'} 
+                            <img
+                                src={treino.imagem || 'https://images.tcdn.com.br/img/img_prod/645555/noticia_14467158306875aace9bfd1.jpg'}
                                 alt={`Imagem do ${treino.nome}`}
-                                className="treino-imagem" 
+                                className="treino-imagem"
                             />
                         </div>
-                        
+
                         <div className="treino-card-body">
                             <h2>{treino.nome}</h2>
-                            <button 
+                            <button
                                 className="btn-registrar"
                                 onClick={(e) => handleAbrirRegistro(e, treino.id)}
                             >
@@ -131,7 +94,7 @@ function Treino() {
                         </div>
 
                         {cardRegistroAberto === treino.id && (
-                            <div 
+                            <div
                                 className="area-registro-treino"
                                 onClick={(e) => e.stopPropagation()}
                             >
@@ -141,7 +104,7 @@ function Treino() {
                                     onChange={(e) => setTextoTreino(e.target.value)}
                                     rows={3}
                                 />
-                                <button 
+                                <button
                                     className="btn-salvar-treino"
                                     onClick={(e) => handleSalvarTreino(e, treino.nome)}
                                 >
@@ -157,15 +120,3 @@ function Treino() {
 }
 
 export default Treino;
-
-
-
-
-
-
-
-
-
-
-
-

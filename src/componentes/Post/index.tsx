@@ -1,6 +1,6 @@
-import '../../stylo_css/stylo.css'; // Mantenha a importação do CSS
+import { useState } from 'react'; // 1. Importamos o useState do React
+import '../../stylo_css/stylo.css';
 
-// 1. Avisamos o TypeScript quais variáveis este componente vai receber
 interface PostProps {
     autor: string;
     arroba: string;
@@ -8,35 +8,50 @@ interface PostProps {
     conteudo: string;
 }
 
-// 2. Recebemos as variáveis aqui dentro dos parênteses
 function Post({ autor, arroba, tempo, conteudo }: PostProps) {
-    return(
-        <article className="post-container">
+    // 2. Criamos dois estados: um para saber se está curtido (true/false) e outro para a contagem
+    const [curtido, setCurtido] = useState(false);
+    const [totalCurtidas, setTotalCurtidas] = useState(0);
+
+    // 3. Função que roda toda vez que o botão é clicado
+    function handleCurtir() {
+        if (curtido) {
+            setCurtido(false);
+            setTotalCurtidas(totalCurtidas - 1);
+        } else {
+            setCurtido(true);
+            setTotalCurtidas(totalCurtidas + 1);
+        }
+    }
+
+    return (
+        <div className="post-container">
             <div className="post-header">
                 <div className="post-avatar">
-                    {/* Pega a primeira letra do nome para o ícone */}
                     {autor ? autor.charAt(0).toUpperCase() : 'U'}
                 </div>
 
                 <div className="post-user">
-                    {/* 3. Trocamos os textos fixos pelas variáveis com {} */}
                     <strong>{autor}</strong>
                     <span>{arroba} · {tempo}</span>
                 </div>
             </div>
 
             <div className="post-content">
-                {/* 4. O texto do post agora é a variável 'conteudo' */}
-                <p>
-                    {conteudo}
-                </p>
+                <p>{conteudo}</p>
             </div>
 
             <div className="post-actions">
-                <button type="button">♡ Curtir</button>
+                {/* 4. Adicionamos o onClick, uma classe dinâmica e mudamos o ícone/texto */}
+                <button 
+                    onClick={handleCurtir}
+                    className={curtido ? 'btn-curtido' : ''}
+                >
+                    {curtido ? '❤️ Curtido' : '♡ Curtir'} ({totalCurtidas})
+                </button>   
             </div>
-        </article>
-    )
+        </div>
+    );
 }
 
 export default Post;

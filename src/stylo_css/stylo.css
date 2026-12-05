@@ -1925,3 +1925,9 @@ body {
 .receita-lista li {
     color: #ffffff !important;
 }
+
+
+.btn-curtido {
+    color: #e0245e;
+    font-weight: bold;
+}

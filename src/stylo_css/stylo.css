@@ -1931,3 +1931,31 @@ body {
     color: #e0245e;
     font-weight: bold;
 }
+
+
+
+.grade-avatares {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.avatar-opcao {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    cursor: pointer; /* Garante que o cursor vire um 'dedinho' ao passar por cima */
+    border: 3px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.avatar-opcao:hover {
+    transform: scale(1.05);
+}
+
+/* MUITO IMPORTANTE: Isso deixa a borda azul bem forte na foto que você clicou */
+.avatar-opcao.selecionado {
+    border-color: #1da1f2 !important; 
+    transform: scale(1.1);
+}

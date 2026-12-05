@@ -8,12 +8,30 @@ interface ItemTreino {
     data: string;
 }
 
+// Lista fixa com as 6 opções de avatares
+const OPCOES_AVATAR = [
+    'https://api.dicebear.com/9.x/avataaars/svg?seed=Felix',
+    'https://api.dicebear.com/9.x/avataaars/svg?seed=Aneka',
+    'https://api.dicebear.com/9.x/avataaars/svg?seed=Zoe',
+    'https://api.dicebear.com/9.x/avataaars/svg?seed=Leo',
+    'https://api.dicebear.com/9.x/avataaars/svg?seed=Maya',
+    'https://api.dicebear.com/9.x/avataaars/svg?seed=Lucas',
+];
+
 function Usuario() {
     const [atividades, setAtividades] = useState<ItemTreino[]>([]);
     
-    // Estados para controle da edição
+    // Estados para controle da edição de treinos
     const [idEmEdicao, setIdEmEdicao] = useState<number | null>(null);
     const [textoEdicao, setTextoEdicao] = useState<string>('');
+
+    // Estados para o Avatar e Modal de Edição de Perfil
+    const [avatarAtual, setAvatarAtual] = useState(() => {
+        // Tenta buscar do localStorage ou usa o primeiro por padrão
+        return localStorage.getItem('avatarUsuario') || OPCOES_AVATAR[0];
+    });
+    const [avatarSelecionado, setAvatarSelecionado] = useState(OPCOES_AVATAR[0]);
+    const [editandoPerfil, setEditandoPerfil] = useState(false);
 
     // Carrega os treinos do localStorage ao montar o componente
     useEffect(() => {
@@ -66,14 +84,64 @@ function Usuario() {
         setTextoEdicao('');
     };
 
+    // Funções do Perfil / Avatar
+    function handleAbrirEdicaoPerfil() {
+        setAvatarSelecionado(avatarAtual);
+        setEditandoPerfil(true);
+    }
+
+    function handleSalvarAvatar() {
+        setAvatarAtual(avatarSelecionado);
+        localStorage.setItem('avatarUsuario', avatarSelecionado); // Salva para não perder ao recarregar
+        setEditandoPerfil(false);
+    }
+
     return (
         <div className="usuario-container">
             {/* Coluna da Esquerda - Perfil */}
             <aside className="usuario-sidebar">
-                <div className="usuario-avatar"></div>
+                <img 
+                    src={avatarAtual} 
+                    alt="Foto de perfil" 
+                    className="usuario-avatar" 
+                />
                 <h2 className="usuario-nome">Mirian</h2>
                 <p className="usuario-info">Bauru, SP • mirian@email.com</p>
-                <button className="btn-editar">Editar Perfil</button>
+                <button className="btn-editar" onClick={handleAbrirEdicaoPerfil}>
+                    Editar Perfil
+                </button>
+
+                {/* Painel / Modal de escolha de avatar (aparece quando editandoPerfil === true) */}
+                {editandoPerfil && (
+                    <div className="modal-editar-avatar">
+                        <h3>Escolha seu avatar</h3>
+
+                        <div className="grade-avatares">
+                            {OPCOES_AVATAR.map((url, index) => (
+                                <img
+                                    key={index}
+                                    src={url}
+                                    alt={`Opção ${index + 1}`}
+                                    onClick={() => setAvatarSelecionado(url)}
+                                    className={
+                                        avatarSelecionado === url 
+                                            ? 'avatar-opcao selecionado' 
+                                            : 'avatar-opcao'
+                                    }
+                                />
+                            ))}
+                        </div>
+
+                        <div className="modal-acoes">
+                            <button onClick={() => setEditandoPerfil(false)}>
+                                Cancelar
+                            </button>
+                            <button onClick={handleSalvarAvatar} className="btn-salvar">
+                                Salvar
+                            </button>
+                        </div>
+                    </div>
+                )}
             </aside>
 
             {/* Coluna da Direita - Atividades */}
@@ -148,10 +216,4 @@ function Usuario() {
     );
 }
 
-export default Usuario; 
-
-
-
-
-
-
+export default Usuario;

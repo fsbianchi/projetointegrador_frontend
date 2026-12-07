@@ -1933,7 +1933,6 @@ body {
 }
 
 
-
 .grade-avatares {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1958,4 +1957,20 @@ body {
 .avatar-opcao.selecionado {
     border-color: #1da1f2 !important; 
     transform: scale(1.1);
+}
+
+
+.parceiro-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.parceiro-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
